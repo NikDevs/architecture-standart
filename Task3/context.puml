@@ -1,0 +1,29 @@
+@startuml
+!RELATIVE_INCLUDE="relative"
+!include ../puml_tmpl/C4_Context.puml
+
+Person(Customer, "Клиент", "Пользователь сайта или интернет-банка")
+Person(DepositManager, "Менеджер депозитов", "Сотрудник бэк-офиса")
+Person(CallCenterOperator, "Оператор кол-центра")
+System(Website, "Сайт банка", "PHP, React")
+System(InternetBank, "Интернет-банк", "ASP.NET, MS SQL")
+System(SMSGateway, "СМС-шлюз")
+System(DepositService, "Сервис депозитов", "Java Spring Boot, MS SQL")
+System(CallCenterSystem, "Система кол-центра", "React, Java Spring Boot, PostgreSQL")
+System(ABS, "АБС", "Delphi, Oracle")
+System_Ext(TelecomOperator, "Внешний телеком-оператор")
+
+Rel(Customer, Website, "Просмотр депозитов, подача заявки")
+Rel(Customer, InternetBank, "Просмотр депозитов и персональных ставок, подача заявки")
+Rel(Website, DepositService, "Создание заявки")
+Rel(InternetBank, DepositService, "Создание заявки")
+Rel(DepositService, CallCenterSystem, "Передача данных заявки в кол-центр")
+Rel(CallCenterSystem, DepositService, "Обновление данных заявки")
+Rel(CallCenterOperator, CallCenterSystem, "Получение/обновление данных заявки")
+Rel(DepositService, SMSGateway, "Создание СМС-уведомлений")
+Rel(ABS, SMSGateway, "Создание СМС-уведомлений")
+Rel(SMSGateway, TelecomOperator, "Отправка СМС-уведомлений")
+Rel(DepositManager, DepositService, "Получение данных заявки")
+Rel(DepositManager, ABS, "Создание заявки")
+
+@enduml

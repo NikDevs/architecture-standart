@@ -1,0 +1,27 @@
+@startuml
+!RELATIVE_INCLUDE="relative"
+!include ../puml_tmpl/C4_Context.puml
+
+Person(Customer, "Клиент", "Пользователь сайта / интернет-банка")
+Person(CallCenterOperator, "Оператор кол-центра", "Внутренний оператор банка")
+Person(PartnerOperator, "Оператор партнёрского кол-центра", "Работает в внешней системе")
+System(Website, "Сайт банка", "PHP, React")
+System(InternetBank, "Интернет-банк", "ASP.NET, MS SQL")
+System(DepositService, "Сервис депозитов", "Java Spring Boot, MS SQL")
+System(CallCenterSystem, "Система кол-центра", "React, Java Spring Boot, PostgreSQL")
+System(SFTPServer, "SFTP-сервер банка")
+System(ABS, "АБС", "Delphi, Oracle")
+System_Ext(PartnerCallCenterSystem, "Система кол-центра партнера")
+
+Rel(Customer, Website, "Просмотр продуктов, инициирование звонка")
+Rel(Customer, InternetBank, "Просмотр персональных ставок")
+Rel(Website, DepositService, "Получение предложений")
+Rel(InternetBank, DepositService, "Получение персональных ставок")
+Rel(DepositService, SFTPServer, "Публикация файлов со ставками")
+Rel(PartnerCallCenterSystem, SFTPServer, "Получение файлов со ставками")
+Rel(CallCenterSystem, DepositService, "Синхронизация/кеширование ставок")
+Rel(DepositService, ABS, "Получение актуальных ставок")
+Rel(CallCenterOperator, CallCenterSystem, "Использует интерфейс для консультации клиентов")
+Rel(PartnerOperator, PartnerCallCenterSystem, "Использует интерфейс для консультации клиентов")
+
+@enduml

@@ -1,0 +1,53 @@
+@startuml
+!RELATIVE_INCLUDE="relative"
+!include ../puml_tmpl/C4_Container.puml
+
+Person(Customer, "Клиент", "Пользователь сайта или интернет-банка")
+
+System_Boundary(BankStandart, "Банк 'Стандарт'") {
+  Container(InternetBank, "Интернет-банк", "ASP.NET, MS SQL")
+  Container(DepositService, "Сервис депозитов", "Java Spring Boot, MS SQL")
+  Container(ABS, "АБС", "Delphi, Oracle")
+}
+
+Container_Boundary(InternetBank, "Интернет-банк", "ASP.NET, MS SQL") {
+  Container(IB_UI, "Пользовательский интерфейс", "ASP.NET MVC", "Экран депозитов и форма подачи заявки")
+  Container(IB_Auth, "Модуль аутентификации", "ASP.NET", "Аутентификация и управление сессиями")
+  Container(IB_DepositIntegration, "Интеграционный модуль", "C#", "REST-клиент для вызова Сервиса депозитов")
+  ContainerDb(IB_DB, "База данных интернет-банка", "MS SQL", "Данные клиентов, счета, ограничения")
+}
+
+Container_Boundary(DepositService, "Сервис депозитов", "Java Spring Boot, MS SQL") {
+  Container(DS_API, "REST API", "Spring Boot", "Приём заявок от сайта, ИБ и кол-центра")
+  Container(DS_Logic, "Application Logic", "Java", "Валидация, обработка статусов, бизнес-логика")
+  Container(DS_CC_Adapter, "Call Center Adapter", "Java", "Интеграция c системой кол-центра")
+  Container(DS_SMS_Adapter, "SMS Adapter", "Java", "Формирование запросов к СМС-шлюзу")
+  Container(DS_ABS_Adapter, "ABS Adapter", "Java", "Передача данных в АБС и получение ответов")
+  ContainerDb(DS_DB, "DepositServiceDB", "MS SQL", "Хранение заявок, ставок, состояния процессов")
+}
+
+Container_Boundary(ABS, "АБС", "Delphi, Oracle") {
+  Container(ABS_Client, "Клиент АБС", "Delphi", "Рабочее место сотрудника бэк-офиса")
+  Container(ABS_StoredLogic, "PL/SQL Logic", "Oracle PL/SQL", "Хранимые процедуры расчётов и операций")
+  ContainerDb(ABS_DB, "Oracle Database", "Oracle", "Основная база данных АБС")
+}
+
+Rel(Customer, IB_UI, "Просмотр депозитов, ввод данных заявки")
+Rel(IB_UI, IB_Auth, "Аутентификация пользователя")
+Rel(IB_UI, IB_DepositIntegration, "Отправка заявки")
+Rel(IB_DepositIntegration, DS_API, "REST / HTTPS")
+Rel(IB_DepositIntegration, IB_DB, "Чтение/запись клиентских данных")
+
+Rel(DS_API, DS_Logic, "Вызов бизнес-логики")
+Rel(DS_Logic, DS_DB, "Чтение/запись заявок")
+Rel(DS_Logic, DS_CC_Adapter, "Передача данных в кол-центр")
+Rel(DS_CC_Adapter, DS_Logic, "Обновление данных заявки")
+Rel(DS_Logic, DS_SMS_Adapter, "Создание СМС-уведомлений")
+Rel(DS_Logic, DS_ABS_Adapter, "Передача данных в АБС")
+
+Rel(DS_ABS_Adapter, ABS_StoredLogic, "Передача данных заявки")
+Rel(ABS_StoredLogic, ABS_DB, "Операции записи/чтения")
+Rel(ABS_Client, ABS_StoredLogic, "Исполнение действий по заявкам")
+Rel(ABS_Client, ABS_DB, "Работа с данными клиента")
+
+@enduml
