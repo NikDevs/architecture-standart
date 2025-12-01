@@ -1,0 +1,43 @@
+@startuml
+!RELATIVE_INCLUDE="relative"
+!include ../puml_tmpl/C4_Container.puml
+
+Person(CallCenterOperator, "Оператор кол-центра")
+Person(PartnerOperator, "Оператор партнёрского кол-центра")
+
+System_Boundary(BankStandart, "Банк 'Стандарт'") {
+  Container(DepositService, "Сервис депозитов", "Java Spring Boot, MS SQL")
+  Container(CallCenterSystem, "Система кол-центра", "React, Java Spring Boot, PostgreSQL")
+  Container(SFTPServer, "SFTP-сервер банка")
+  Container(ABS, "АБС", "Delphi, Oracle")
+}
+Container_Ext(PartnerCallCenterSystem, "Система кол-центра партнера")
+
+Container_Boundary(DepositService, "Сервис депозитов", "Java Spring Boot, MS SQL") {
+  Container(DS_API, "REST API", "Java")
+  Container(DS_SL, "ServiceLayer", "Java", "Бизнес-логика")
+  Container(DS_SC, "Scheduler", "Java", "Шедулер выгрузки ставок")
+  Container(DS_ABS_Adapter, "ABS Adapter", "Java", "Передача данных в АБС и получение ответов")
+  ContainerDb(DS_DB, "DepositServiceDB", "MS SQL", "Хранение заявок, ставок, состояния процессов")
+}
+
+Container_Boundary(CallCenterSystem, "Система кол-центра", "React, Java Spring Boot, PostgreSQL") {
+  Container(CC_UI, "Web UI", "React")
+  Container(CC_SL, "ServiceLayer", "Java")
+  ContainerDb(CC_DB, "CallCenterDB", "Postgres")
+}
+
+Rel(DS_SL, DS_DB, "Чтение/запись данных")
+Rel(DS_API, DS_SL, "Обработка данных")
+Rel(CC_SL, DS_API, "Получение актуальных ставок")
+Rel(DS_SC, DS_DB, "Чтение данных ставок")
+Rel(DS_SC, SFTPServer, "Выгрузка файла со ставками")
+Rel(PartnerCallCenterSystem, SFTPServer, "Получение файла со ставками")
+Rel(DS_ABS_Adapter, ABS, "Получение актуальных ставок")
+Rel(DS_ABS_Adapter, DS_DB, "Запись ставок из АБС")
+Rel(CC_UI, CC_SL, "Получение актуальных ставок")
+Rel(CC_SL, CC_DB, "Чтение/запись данных")
+Rel(CallCenterOperator, CC_UI, "Просматривает ставки в интерфейсе оператора")
+Rel(PartnerOperator, PartnerCallCenterSystem, "Просматривает ставки в интерфейсе оператора")
+
+@enduml
